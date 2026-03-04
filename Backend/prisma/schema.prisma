@@ -1,0 +1,141 @@
+// schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int      @id @default(autoincrement())
+  name           String
+  email          String   @unique
+  password       String
+  phone          String   @unique
+  gender         Gender
+  dob            DateTime
+  profilePicture String
+  isVerified     Boolean  @default(false)
+  aadharNumber   String
+  aadharCard     String
+
+  trustScore Int      @default(0)
+  rating     Rating[]
+  awards     Int      @default(0)
+
+  address  Address?
+  userType UserType
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  vendor Vendor?
+  seller Seller?
+}
+
+model Address {
+  id       Int    @id @default(autoincrement())
+  name     String
+  phone    String
+  street   String
+  landmark String
+  city     String
+  state    String
+  pincode  String
+  country  String
+
+  lat Float
+  lng Float
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id])
+}
+
+model Rating {
+  id    Int @id @default(autoincrement())
+  value Int @default(0)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+}
+
+model Vendor {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  shopTitle       String
+  shopPhoto       String
+  famousDish      String
+  description     String
+  servicesOffered String[]
+  timing
+
+  vendorAddress VendorAddress?
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Menu {
+  id       Int    @id @default(autoincrement())
+  dishName String
+}
+
+model VendorTiming {
+  id       Int      @id
+  opensAT  DateTime
+  closesAt DateTime
+  isOpen   Boolean
+}
+
+model VendorAddress {
+  id       Int    @id @default(autoincrement())
+  street   String
+  landmark String
+  city     String
+  state    String
+  pincode  String
+  country  String
+  lat      Float
+  lng      Float
+
+  vendorId Int    @unique
+  vendor   Vendor @relation(fields: [vendorId], references: [id])
+}
+
+model Seller {
+  id               Int      @id @default(autoincrement())
+  userId           Int      @unique
+  supplyCategories String[]
+
+  sellerAddress SellerAddress?
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model SellerAddress {
+  id       Int    @id @default(autoincrement())
+  street   String
+  landmark String
+  city     String
+  state    String
+  pincode  String
+  country  String
+  lat      Float
+  lng      Float
+
+  sellerId Int    @unique
+  seller   Seller @relation(fields: [sellerId], references: [id])
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+enum UserType {
+  vendor
+  seller
+  deliveryPartner
+}
